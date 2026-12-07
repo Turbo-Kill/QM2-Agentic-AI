@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -28,6 +29,70 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+st.markdown(
+    """
+    <style>
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+    .hero-banner {
+        background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #2563EB 100%);
+        color: #FFFFFF;
+        padding: 1.5rem 2rem;
+        border-radius: 14px;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    .hero-banner h1 {
+        margin: 0;
+        font-size: 1.85rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #FFFFFF;
+    }
+    .hero-banner p {
+        margin: 0.45rem 0 0 0;
+        font-size: 0.98rem;
+        color: #DBEAFE;
+    }
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-top: 3px solid #2563EB;
+        border-radius: 12px;
+        padding: 0.9rem 1.05rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .insight-card {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 4px solid #2563EB;
+        border-radius: 10px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .insight-card h4 {
+        margin: 0 0 0.35rem 0;
+        font-size: 1.02rem;
+        color: #0F172A;
+    }
+    .insight-card p {
+        margin: 0;
+        font-size: 0.93rem;
+        color: #334155;
+        line-height: 1.5;
+    }
+    button[data-baseweb="tab"] {
+        font-weight: 600;
+        padding: 0.55rem 1rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 def _clear_session_data() -> None:
     """Clear uploaded dataset and derived state from the current user session."""
@@ -40,10 +105,14 @@ def _format_inr(val: float) -> str:
 
 
 def main() -> None:
-    st.title("E-Commerce Profitability & Decision-Support Dashboard")
-    st.caption(
-        "Interactive diagnostic analytics, financial reconciliation, what-if simulation, "
-        "and goal-seeking for management decision support."
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <h1>E-Commerce Profitability & Decision-Support Dashboard</h1>
+            <p>Interactive diagnostic analytics, financial reconciliation, what-if simulation, and goal-seeking for management decision support.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     st.info(
@@ -242,6 +311,9 @@ def main() -> None:
             )
             fig_wf.update_layout(
                 title="Revenue-to-Profit Waterfall (INR)",
+                template="plotly_white",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
                 height=420,
                 margin=dict(t=50, b=20, l=20, r=20),
             )
@@ -294,7 +366,12 @@ def main() -> None:
                 title=f"Contribution Profit & Margin (%) by {dim}",
                 hover_data=["Orders", "Realized_Revenue_INR", "Return_Rate_Pct", "Avg_Discount_Pct"],
             )
-            fig_prof.update_layout(height=400)
+            fig_prof.update_layout(
+                template="plotly_white",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                height=400,
+            )
             st.plotly_chart(fig_prof, use_container_width=True)
 
         with ch2:
@@ -309,7 +386,12 @@ def main() -> None:
                 title=f"Discount % vs Profit Margin % by {dim} (bubble = Realized Revenue)",
             )
             fig_scatter.update_traces(textposition="top center")
-            fig_scatter.update_layout(height=400)
+            fig_scatter.update_layout(
+                template="plotly_white",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                height=400,
+            )
             st.plotly_chart(fig_scatter, use_container_width=True)
 
         st.dataframe(
@@ -349,7 +431,12 @@ def main() -> None:
                     color_continuous_scale="Reds_r",
                     title="Return Volume & Profit Loss by Return Reason",
                 )
-                fig_rr.update_layout(height=360)
+                fig_rr.update_layout(
+                    template="plotly_white",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    height=360,
+                )
                 st.plotly_chart(fig_rr, use_container_width=True)
             else:
                 st.info("No returned orders in the current filter selection.")
@@ -369,7 +456,13 @@ def main() -> None:
                 y=["Realized_Revenue_INR", "Contribution_Profit_INR"],
                 title="Daily Realized Revenue vs Contribution Profit",
             )
-            fig_trend.update_layout(height=360, legend_title_text="Metric")
+            fig_trend.update_layout(
+                template="plotly_white",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                height=360,
+                legend_title_text="Metric",
+            )
             st.plotly_chart(fig_trend, use_container_width=True)
 
     # ------------------------------------------------------------------
@@ -381,8 +474,15 @@ def main() -> None:
 
         insights = generate_management_insights(filtered_df)
         for item in insights:
-            st.markdown(f"**{item['title']}**")
-            st.write(item["detail"])
+            st.markdown(
+                f"""
+                <div class="insight-card">
+                    <h4>{html.escape(item['title'])}</h4>
+                    <p>{html.escape(item['detail'])}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
         st.subheader("Prioritized Intervention Candidates")
         st.caption(
@@ -551,7 +651,12 @@ def main() -> None:
             orientation="h",
             title="Estimated Contribution Profit Impact by Individual Lever",
         )
-        fig_sens.update_layout(height=300)
+        fig_sens.update_layout(
+            template="plotly_white",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            height=300,
+        )
         st.plotly_chart(fig_sens, use_container_width=True)
 
         # Goal Seeking
